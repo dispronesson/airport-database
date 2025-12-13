@@ -1,0 +1,6 @@
+<RCC>
+    <qresource prefix="/">
+        <file>images/eye.png</file>
+        <file>images/db-ico.png</file>
+    </qresource>
+</RCC>
