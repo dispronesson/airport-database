@@ -14,7 +14,9 @@ int main(int argc, char *argv[]) {
 
     QString connName = "main_connection";
 
-    QSqlDatabase::addDatabase("QPSQL", connName);
+    QSqlDatabase db = QSqlDatabase::addDatabase("QPSQL", connName);
+    db.setDatabaseName("postgres");
+
     ConnectDialog connectDialog(connName);
 
     if (connectDialog.exec() == QDialog::Accepted) {
