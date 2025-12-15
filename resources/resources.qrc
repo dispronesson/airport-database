@@ -1,6 +1,10 @@
 <RCC>
     <qresource prefix="/">
-        <file>images/eye.png</file>
-        <file>images/db-ico.png</file>
+        <file>images/eye.svg</file>
+        <file>images/db-ico.svg</file>
+        <file>images/add-row.svg</file>
+        <file>images/delete-row.svg</file>
+        <file>images/save-changes.svg</file>
+        <file>images/save-to-file.svg</file>
     </qresource>
 </RCC>

@@ -4,19 +4,19 @@
 #include "connect_dialog.h"
 #include "ui_connect_dialog.h"
 
-ConnectDialog::ConnectDialog(const QString &connectionName, QWidget *parent) : QDialog(parent), ui(new Ui::ConnectDialog) {
+ConnectDialog::ConnectDialog(const QString &connectionName, QWidget *parent) 
+    : QDialog(parent),
+      ui(new Ui::ConnectDialog),
+      db(QSqlDatabase::addDatabase("QPSQL", connectionName))
+{
     ui->setupUi(this);
 
     setFixedSize(size());
 
     settings = new QSettings("example", "database", this);
-    db = QSqlDatabase::database(connectionName);
 
     initConnections();
     getSettings();
-
-    QIntValidator *validator = new QIntValidator(1, 65535, ui->lineEditPort);
-    ui->lineEditPort->setValidator(validator);
 }
 
 ConnectDialog::~ConnectDialog() {
@@ -26,7 +26,7 @@ ConnectDialog::~ConnectDialog() {
 void ConnectDialog::getSettings() {
     ui->lineEditDbName->setText(settings->value("db/database").toString());
     ui->lineEditHost->setText(settings->value("db/host", "localhost").toString());
-    ui->lineEditPort->setText(settings->value("db/port", 5432).toString());
+    ui->spinBoxPort->setValue(settings->value("db/port", 5432).toInt());
     ui->lineEditUsername->setText(settings->value("db/username").toString());
     ui->lineEditPassword->setText(settings->value("db/password").toString());
     ui->checkBoxRemember->setChecked(settings->value("db/remember").toBool());
@@ -35,15 +35,15 @@ void ConnectDialog::getSettings() {
 void ConnectDialog::saveSettings() {
     settings->setValue("db/database", ui->lineEditDbName->text());
     settings->setValue("db/host", ui->lineEditHost->text());
-    settings->setValue("db/port", ui->lineEditPort->text().toInt());
+    settings->setValue("db/port", ui->spinBoxPort->value());
     settings->setValue("db/username", ui->lineEditUsername->text());
     settings->setValue("db/password", ui->lineEditPassword->text());
     settings->setValue("db/remember", ui->checkBoxRemember->isChecked());
 }
 
 void ConnectDialog::initConnections() const {
-    QLineEdit *lineEdits[5] = {
-        ui->lineEditDbName, ui->lineEditHost, ui->lineEditPort,
+    QLineEdit *lineEdits[4] = {
+        ui->lineEditDbName, ui->lineEditHost,
         ui->lineEditUsername, ui->lineEditPassword
     };
 
@@ -83,7 +83,7 @@ void ConnectDialog::onConnect() {
 bool ConnectDialog::tryConnect() {
     db.setDatabaseName(ui->lineEditDbName->text());
     db.setHostName(ui->lineEditHost->text());
-    db.setPort(ui->lineEditPort->text().toInt());
+    db.setPort(ui->spinBoxPort->value());
     db.setUserName(ui->lineEditUsername->text());
     db.setPassword(ui->lineEditPassword->text());
 

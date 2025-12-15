@@ -15,7 +15,7 @@
   </property>
   <property name="windowIcon">
    <iconset resource="../../resources/resources.qrc">
-    <normaloff>:/images/db-ico.png</normaloff>:/images/db-ico.png</iconset>
+    <normaloff>:/images/db-ico.svg</normaloff>:/images/db-ico.svg</iconset>
   </property>
   <layout class="QGridLayout" name="gridLayout">
    <item row="9" column="0">
@@ -28,10 +28,20 @@
    <item row="3" column="0" colspan="2">
     <widget class="QLineEdit" name="lineEditHost"/>
    </item>
-   <item row="6" column="0">
-    <widget class="QLabel" name="labelUsername">
+   <item row="7" column="0" colspan="2">
+    <widget class="QLineEdit" name="lineEditUsername"/>
+   </item>
+   <item row="0" column="0">
+    <widget class="QLabel" name="labelDbName">
      <property name="text">
-      <string>Пользователь</string>
+      <string>Имя базы данных</string>
+     </property>
+    </widget>
+   </item>
+   <item row="2" column="0">
+    <widget class="QLabel" name="labelHost">
+     <property name="text">
+      <string>Хост</string>
      </property>
     </widget>
    </item>
@@ -53,37 +63,10 @@
       <bool>false</bool>
      </property>
      <property name="autoDefault">
-      <bool>true</bool>
+      <bool>false</bool>
      </property>
      <property name="default">
       <bool>false</bool>
-     </property>
-    </widget>
-   </item>
-   <item row="10" column="0">
-    <widget class="QCheckBox" name="checkBoxRemember">
-     <property name="text">
-      <string>Запомнить пароль</string>
-     </property>
-    </widget>
-   </item>
-   <item row="5" column="0" colspan="2">
-    <widget class="QLineEdit" name="lineEditPort"/>
-   </item>
-   <item row="4" column="0">
-    <widget class="QLabel" name="labelPort">
-     <property name="text">
-      <string>Порт</string>
-     </property>
-    </widget>
-   </item>
-   <item row="7" column="0" colspan="2">
-    <widget class="QLineEdit" name="lineEditUsername"/>
-   </item>
-   <item row="0" column="0">
-    <widget class="QLabel" name="labelDbName">
-     <property name="text">
-      <string>Имя базы данных</string>
      </property>
     </widget>
    </item>
@@ -94,15 +77,29 @@
      </property>
     </widget>
    </item>
-   <item row="1" column="0" colspan="2">
-    <widget class="QLineEdit" name="lineEditDbName"/>
-   </item>
-   <item row="2" column="0">
-    <widget class="QLabel" name="labelHost">
+   <item row="4" column="0">
+    <widget class="QLabel" name="labelPort">
      <property name="text">
-      <string>Хост</string>
+      <string>Порт</string>
      </property>
     </widget>
+   </item>
+   <item row="10" column="0">
+    <widget class="QCheckBox" name="checkBoxRemember">
+     <property name="text">
+      <string>Запомнить пароль</string>
+     </property>
+    </widget>
+   </item>
+   <item row="6" column="0">
+    <widget class="QLabel" name="labelUsername">
+     <property name="text">
+      <string>Пользователь</string>
+     </property>
+    </widget>
+   </item>
+   <item row="1" column="0" colspan="2">
+    <widget class="QLineEdit" name="lineEditDbName"/>
    </item>
    <item row="9" column="1">
     <widget class="QPushButton" name="pushButtonEye">
@@ -117,7 +114,7 @@
      </property>
      <property name="icon">
       <iconset resource="../../resources/resources.qrc">
-       <normaloff>:/images/eye.png</normaloff>:/images/eye.png</iconset>
+       <normaloff>:/images/eye.svg</normaloff>:/images/eye.svg</iconset>
      </property>
      <property name="checkable">
       <bool>true</bool>
@@ -127,6 +124,31 @@
      </property>
      <property name="autoDefault">
       <bool>false</bool>
+     </property>
+    </widget>
+   </item>
+   <item row="5" column="0" colspan="2">
+    <widget class="QSpinBox" name="spinBoxPort">
+     <property name="wrapping">
+      <bool>true</bool>
+     </property>
+     <property name="frame">
+      <bool>true</bool>
+     </property>
+     <property name="accelerated">
+      <bool>true</bool>
+     </property>
+     <property name="correctionMode">
+      <enum>QAbstractSpinBox::CorrectionMode::CorrectToPreviousValue</enum>
+     </property>
+     <property name="minimum">
+      <number>1</number>
+     </property>
+     <property name="maximum">
+      <number>65535</number>
+     </property>
+     <property name="value">
+      <number>5432</number>
      </property>
     </widget>
    </item>

@@ -15,8 +15,10 @@ find_package(Qt6 COMPONENTS REQUIRED
 )
 
 add_subdirectory(src/connect_dialog)
+add_subdirectory(src/main_window)
 
 add_executable(database src/main.cpp resources/resources.qrc)
 target_link_libraries(database PRIVATE
         connect_dialog
+        main_window
 )
