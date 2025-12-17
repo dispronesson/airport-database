@@ -20,10 +20,17 @@ private:
     void initConnections() const;
     void initTree();
     void initTable();
+
     void onTreeExpanded(const QModelIndex &index);
     void onTreeSelectionChanged(const QModelIndex &current, const QModelIndex &);
+
+    void loadDatabaseAndSchemas();
     void loadTables(QStandardItem *schemaItem, const QString &schema);
     void loadTable(const QString &fullTableName);
+    void loadColumns(QStandardItem *tableItem, const QString &schema, const QString &table);
+
+    void onTreeContextMenu(const QPoint &pos);
+    void refreshDatabase();
 
     Ui::MainWindow *ui;
     QSqlDatabase db;

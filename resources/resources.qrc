@@ -6,5 +6,6 @@
         <file>images/delete-row.svg</file>
         <file>images/save-changes.svg</file>
         <file>images/save-to-file.svg</file>
+        <file>images/cancel.svg</file>
     </qresource>
 </RCC>
