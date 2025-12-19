@@ -12,4 +12,5 @@ target_link_libraries(backup_dialog PUBLIC
 
 target_include_directories(backup_dialog PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}
+        ${CMAKE_CURRENT_SOURCE_DIR}/..
 )

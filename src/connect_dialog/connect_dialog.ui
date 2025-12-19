@@ -56,6 +56,9 @@
      <property name="text">
       <string>Подключиться</string>
      </property>
+     <property name="shortcut">
+      <string>Return</string>
+     </property>
      <property name="checkable">
       <bool>false</bool>
      </property>

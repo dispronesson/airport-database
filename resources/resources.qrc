@@ -5,7 +5,10 @@
         <file>images/add-row.svg</file>
         <file>images/delete-row.svg</file>
         <file>images/save-changes.svg</file>
-        <file>images/save-to-file.svg</file>
+        <file>images/download.svg</file>
+        <file>images/upload.svg</file>
         <file>images/cancel.svg</file>
+        <file>images/check.svg</file>
+        <file>images/clear.svg</file>
     </qresource>
 </RCC>

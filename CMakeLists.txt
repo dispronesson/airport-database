@@ -17,9 +17,13 @@ find_package(Qt6 COMPONENTS REQUIRED
 add_subdirectory(src/connect_dialog)
 add_subdirectory(src/main_window)
 add_subdirectory(src/backup_dialog)
+add_subdirectory(src/restore_dialog)
+add_subdirectory(src/object_dialog)
+add_subdirectory(src/column_dialog)
+add_subdirectory(src/smart_table_model)
+add_subdirectory(src/smart_delegate)
 
 add_executable(database src/main.cpp resources/resources.qrc)
 target_link_libraries(database PRIVATE
-        connect_dialog
         main_window
 )

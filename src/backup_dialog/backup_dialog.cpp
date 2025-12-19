@@ -1,22 +1,33 @@
 #include <QFileDialog>
 #include <QProcessEnvironment>
 #include <QMessageBox>
+#include <QCloseEvent>
 
 #include "backup_dialog.h"
 #include "ui_backup_dialog.h"
 
-BackupDialog::BackupDialog(const QString &targetName, const QSqlDatabase &db, QWidget *parent)
+BackupDialog::BackupDialog(QStandardItem *item, const QSqlDatabase &db, QWidget *parent)
     : QDialog(parent),
       ui(new Ui::BackupDialog),
       db(db)
 {
     ui->setupUi(this);
-    ui->progressBar->setEnabled(false);
+    setFixedSize(size());
 
-    setWindowTitle("Бэкап (" + targetName + ")");
+    nodeType = item->data(TreeRoles::NodeTypeRole).value<TreeNodeType>();
+    objName  = item->data(TreeRoles::ObjectNameRole).toString();
+
+    if (nodeType == TreeNodeType::Table && item->parent()) {
+        schemaName = item->parent()->data(TreeRoles::ObjectNameRole).toString();
+    }
+
+    setupWindowTitle();
     
     browseAction = new QAction(QIcon::fromTheme("folder"), "Выбрать", ui->lineEditFile);
     ui->lineEditFile->addAction(browseAction, QLineEdit::TrailingPosition);
+
+    watchdog = new QTimer(this);
+    watchdog->setSingleShot(true);
 
     initConnections();
 }
@@ -25,22 +36,69 @@ BackupDialog::~BackupDialog() {
     delete ui;
 }
 
+void BackupDialog::setupWindowTitle() {
+    QString targetName;
+
+    switch (nodeType) {
+        case TreeNodeType::Database: targetName = "База данных: "; break;
+        case TreeNodeType::Schema: targetName = "Схема: "; break;
+        case TreeNodeType::Table: targetName = "Таблица: "; break;
+        case TreeNodeType::Column:
+        default: break;
+    }
+
+    setWindowTitle("Бэкап (" + targetName + objName + ")");
+}
+
 void BackupDialog::initConnections() {
     connect(browseAction, &QAction::triggered, this, &BackupDialog::onBrowseClicked);
     connect(ui->comboBoxFormat, &QComboBox::currentIndexChanged, this, &BackupDialog::onIndexChanged);
-    connect(ui->pushButtonCancel, &QPushButton::clicked, this, &BackupDialog::reject);
     connect(ui->pushButtonSave, &QPushButton::clicked, this, &BackupDialog::onSaveButton);
+
+    connect(ui->pushButtonCancel, &QPushButton::clicked, this, [this] {
+        if (tryClose()) reject();
+    });
 
     connect(ui->lineEditFile, &QLineEdit::textChanged, this, [this](const QString &text) {
         ui->pushButtonSave->setEnabled(!text.trimmed().isEmpty());
     });
 
-    connect(&proc, &QProcess::errorOccurred, this, [this] {
-        ui->progressBar->setEnabled(false); 
+    connect(&proc, &QProcess::started, this, [this] {
+        setRunning(true);
+        watchdog->start(10000);
     });
 
-    connect(&proc, &QProcess::finished, this, [this] {
-        ui->progressBar->setEnabled(false);
+    connect(&proc, &QProcess::errorOccurred, this, [this](QProcess::ProcessError err) {
+        watchdog->stop();
+        setRunning(false);
+        QMessageBox::critical(this, "Ошибка pg_dump", proc.errorString());
+    });
+
+    connect(&proc, &QProcess::finished, this,
+            [this](int exitCode, QProcess::ExitStatus status) {
+        watchdog->stop();
+        setRunning(false);
+
+        if (status != QProcess::NormalExit || exitCode != 0) {
+            QString err = proc.readAllStandardError();
+            QMessageBox::critical(this, "Ошибка pg_dump", err);
+            return;
+        }
+
+        QMessageBox::information(this, "Готово", "Бэкап успешно создан");
+        accept();
+    });
+
+    connect(watchdog, &QTimer::timeout, this, [this] {
+        if (proc.state() == QProcess::Running) {
+            setRunning(false);
+            proc.kill();
+            QMessageBox::critical(
+                this,
+                "Ошибка pg_dump",
+                "pg_dump не отвечает"
+            );
+        }
     });
 }
 
@@ -72,8 +130,6 @@ void BackupDialog::onIndexChanged(int index) {
 }
 
 void BackupDialog::onSaveButton() {
-    ui->progressBar->setEnabled(true);
-
     QString fileName = ui->lineEditFile->text().trimmed();
 
     if (!fileName.endsWith(".sql") && !fileName.endsWith(".backup")) {
@@ -96,29 +152,52 @@ void BackupDialog::onSaveButton() {
     args << "-f" << fileName
          << db.databaseName();
 
+    switch (nodeType) {
+        case TreeNodeType::Schema:
+            args << "-n" << objName; 
+            break;
+        case TreeNodeType::Table:
+            args << "-t" << (schemaName + "." + objName); 
+            break;
+        case TreeNodeType::Database:
+        default: break;
+    }
+
     QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
     env.insert("PGPASSWORD", db.password());
     proc.setProcessEnvironment(env);
 
     proc.start("pg_dump", args);
-    if (!proc.waitForStarted(3000)) {
-        QMessageBox::critical(this, "Ошибка", "Не удалось запустить pg_dump");
-        return;
-    }
+}
 
-    if (!proc.waitForFinished(10000)) {
-        proc.kill();
-        QMessageBox::critical(this, "Ошибка", "Процесс pg_dump не завершился вовремя");
-        return;
-    }
+void BackupDialog::setRunning(bool running) {
+    ui->lineEditFile->setEnabled(!running);
+    ui->comboBoxFormat->setEnabled(!running);
+    ui->pushButtonSave->setEnabled(!running);
+    ui->progressBar->setEnabled(running);
+}
 
-    if (proc.exitStatus() != QProcess::NormalExit || proc.exitCode() != 0) {
-        QString err = proc.readAllStandardError();
-        QMessageBox::critical(this, "Ошибка pg_dump", err);
-        return;
-    }
+void BackupDialog::closeEvent(QCloseEvent *event) {
+    if (tryClose()) event->accept();
+    else event->ignore();
+}
 
-    QMessageBox::information(this, "Успех", "Бэкап успешно создан");
+bool BackupDialog::tryClose() {
+    if (proc.state() != QProcess::Running) return true;
 
-    accept();
+    auto res = QMessageBox::question(
+        this,
+        "Прервать бэкап?",
+        "Бэкап ещё выполняется. Прервать процесс?",
+        QMessageBox::Yes | QMessageBox::No,
+        QMessageBox::No
+    );
+
+    if (res == QMessageBox::No) return false;
+
+    setRunning(false);
+    proc.terminate();
+    QTimer::singleShot(3000, &proc, &QProcess::kill);
+
+    return true;
 }

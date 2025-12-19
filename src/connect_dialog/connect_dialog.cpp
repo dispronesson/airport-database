@@ -4,10 +4,9 @@
 #include "connect_dialog.h"
 #include "ui_connect_dialog.h"
 
-ConnectDialog::ConnectDialog(const QString &connectionName, QWidget *parent) 
+ConnectDialog::ConnectDialog(QWidget *parent) 
     : QDialog(parent),
-      ui(new Ui::ConnectDialog),
-      db(QSqlDatabase::addDatabase("QPSQL", connectionName))
+      ui(new Ui::ConnectDialog)
 {
     ui->setupUi(this);
 
@@ -15,13 +14,27 @@ ConnectDialog::ConnectDialog(const QString &connectionName, QWidget *parent)
 
     settings = new QSettings("example", "database", this);
 
+    testConnName = QString("test_connection_%1")
+                       .arg(reinterpret_cast<quintptr>(this));
+
+    db = QSqlDatabase::addDatabase("QPSQL", testConnName);
+
     initConnections();
     getSettings();
 }
 
 ConnectDialog::~ConnectDialog() {
+    db.close();
+    db = QSqlDatabase();
+    QSqlDatabase::removeDatabase(testConnName);
     delete ui;
 }
+
+QString ConnectDialog::databaseName() const { return ui->lineEditDbName->text(); }
+QString ConnectDialog::host() const { return ui->lineEditHost->text(); }
+int ConnectDialog::port() const { return ui->spinBoxPort->value(); }
+QString ConnectDialog::username() const { return ui->lineEditUsername->text(); }
+QString ConnectDialog::password() const { return ui->lineEditPassword->text(); }
 
 void ConnectDialog::getSettings() {
     ui->lineEditDbName->setText(settings->value("db/database").toString());

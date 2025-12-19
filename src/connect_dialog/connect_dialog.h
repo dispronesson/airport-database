@@ -11,9 +11,16 @@ class ConnectDialog : public QDialog {
     Q_OBJECT
 
 public:
-    explicit ConnectDialog(const QString &connectionName, QWidget *parent = nullptr);
+    explicit ConnectDialog(QWidget *parent = nullptr);
     ~ConnectDialog() override;
     bool tryConnect();
+
+    QString databaseName() const;
+    QString host() const;
+    int port() const;
+    QString username() const;
+    QString password() const;
+
 
 private slots:
     void onConnect();
@@ -26,6 +33,7 @@ private:
     Ui::ConnectDialog *ui;
     QSettings *settings;
     QSqlDatabase db;
+    QString testConnName;
 };
 
 #endif // CONNECT_DIALOG_H
