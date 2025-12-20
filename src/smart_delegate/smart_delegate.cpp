@@ -3,6 +3,7 @@
 #include <QDoubleSpinBox>
 #include <QCheckBox>
 #include <QRegularExpressionValidator>
+#include <QDateEdit>
 
 #include "smart_delegate.h"
 #include "smart_table_model.h"
@@ -50,6 +51,12 @@ QWidget *SmartDelegate::createEditor(QWidget *parent,
         if (col.length > 0)
             editor->setMaxLength(col.length);
         return editor;
+    } else if (col.type == "date") {
+        auto editor = new QDateEdit(parent);
+        editor->setCalendarPopup(true);
+        editor->setDisplayFormat("yyyy-MM-dd");
+        editor->setMaximumDate(QDate::currentDate());
+        return editor;
     }
 
     return QStyledItemDelegate::createEditor(parent, option, index);
@@ -65,6 +72,13 @@ void SmartDelegate::setEditorData(QWidget *editor, const QModelIndex &index) con
         dbl->setValue(value.toDouble());
     else if (auto line = qobject_cast<QLineEdit*>(editor))
         line->setText(value.toString());
+    else if (auto date = qobject_cast<QDateEdit*>(editor)) {
+        QDate d = value.canConvert<QDate>() ? value.toDate() :
+                    QDate::fromString(value.toString(), Qt::ISODate);
+
+        if (d.isValid()) date->setDate(d);
+        else date->setDate(QDate::currentDate());
+    }
     else
         QStyledItemDelegate::setEditorData(editor, index);
 }
@@ -78,6 +92,10 @@ void SmartDelegate::setModelData(QWidget *editor, QAbstractItemModel *model,
         model->setData(index, dbl->value(), Qt::EditRole);
     else if (auto line = qobject_cast<QLineEdit*>(editor))
         model->setData(index, line->text(), Qt::EditRole);
+    else if (auto date = qobject_cast<QDateEdit*>(editor)) {
+        model->setData(index, 
+            date->date().toString(Qt::ISODate), Qt::EditRole);
+    }
     else
         QStyledItemDelegate::setModelData(editor, model, index);
 }
