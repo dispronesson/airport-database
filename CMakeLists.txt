@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(database LANGUAGES CXX)
+project(dbmaster LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_AUTOMOC ON)
@@ -23,7 +23,7 @@ add_subdirectory(src/column_dialog)
 add_subdirectory(src/smart_table_model)
 add_subdirectory(src/smart_delegate)
 
-add_executable(database src/main.cpp resources/resources.qrc)
-target_link_libraries(database PRIVATE
+add_executable(dbmaster src/main.cpp resources/resources.qrc)
+target_link_libraries(dbmaster PRIVATE
         main_window
 )

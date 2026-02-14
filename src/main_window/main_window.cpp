@@ -1078,11 +1078,6 @@ void MainWindow::loadSavedQueries() {
 
     QFile file(getQueriesFilePath());
     if (!file.open(QIODevice::ReadOnly)) {
-        QMessageBox::warning(
-            this,
-            "Ошибка открытия",
-            "Не удалось открыть файл с запросами"
-        );
         return;
     }
 
