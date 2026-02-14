@@ -31,8 +31,6 @@ MainWindow::MainWindow(const QString &connName, QWidget *parent)
     ui->splitter->setSizes({300, 750});
 
     ui->tableView->setItemDelegate(new SmartDelegate(ui->tableView));
-
-    loadSavedQueries();
     
     QTimer::singleShot(0, this, [this] {
         db = QSqlDatabase::addDatabase("QPSQL", this->connName);
@@ -50,6 +48,8 @@ MainWindow::MainWindow(const QString &connName, QWidget *parent)
         initTable();
         initConnections();
         show();
+
+        loadSavedQueries();
     });
 }
 
